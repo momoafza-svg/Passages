@@ -17,7 +17,7 @@ body { margin:0; padding:16px 12px 40px; font-family:-apple-system,BlinkMacSyste
 .top-bar,.site-row,.modal-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .top-bar { justify-content:space-between; margin-bottom:12px; }
 .brand-wrap { display:flex; align-items:center; gap:8px; }
-.brand-logo { width:2cm; height:2cm; max-width:44px; max-height:44px; border-radius:8px; object-fit:contain; background:#fff; border:1px solid #e2e8f0; padding:2px; }
+.brand-logo { width:36px; height:36px; border-radius:8px; object-fit:contain; background:#fff; border:1px solid #e2e8f0; padding:2px; }
 .brand-title { font-size:1rem; font-weight:800; color:var(--blue); }
 .btn-company,.btn-site { height:40px; padding:0 12px; border-radius:10px; border:1.5px solid #e2e8f0; background:#f8fafc; font-weight:700; cursor:pointer; }
 .tabs,.prices-grid,.tasks-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -57,14 +57,14 @@ textarea { height:62px; padding:9px 11px; }
 .backdrop.open { display:flex; }
 .modal { background:#fff; width:100%; max-width:760px; max-height:92vh; overflow:auto; border-radius:16px; padding:16px; }
 .field { margin-bottom:9px; } .hidden { display:none!important; }
-.crop-box { width:2cm; height:2cm; min-width:76px; min-height:76px; overflow:hidden; position:relative; border:2px solid var(--blue); border-radius:10px; background:#fff; touch-action:none; flex-shrink:0; display:flex; align-items:center; justify-content:center; padding:2px; }
-.crop-box img,
-.inv-logo-frame img { position:static; width:100%; height:100%; object-fit:contain; max-width:100%; transform:none !important; user-select:none; pointer-events:none; }
+.crop-box { width:3cm; height:3cm; min-width:113px; min-height:113px; overflow:hidden; position:relative; border:2px solid var(--blue); border-radius:10px; background:#fff; touch-action:none; flex-shrink:0; }
+.crop-box img { position:absolute; top:50%; left:50%; max-width:none; transform-origin:center; user-select:none; pointer-events:none; }
 .crop-controls { flex:1; min-width:190px; }
 .crop-controls input[type="range"] { height:26px; padding:0; border:none; background:transparent; }
 .inv-sheet { background:#fff; color:#0f172a; font-size:12px; }
-.inv-top { display:grid; grid-template-columns:2cm 1fr 135px; align-items:center; background:#e2e8f0; border:1px solid #cbd5e1; }
-.inv-logo-frame { width:2cm; height:2cm; overflow:hidden; position:relative; background:#fff; display:flex; align-items:center; justify-content:center; padding:1mm; }
+.inv-top { display:grid; grid-template-columns:3cm 1fr 135px; align-items:center; background:#e2e8f0; border:1px solid #cbd5e1; }
+.inv-logo-frame { width:3cm; height:3cm; overflow:hidden; position:relative; background:#fff; }
+.inv-logo-frame img { position:absolute; top:50%; left:50%; max-width:none; transform-origin:center; user-select:none; pointer-events:none; }
 .inv-company-mid { padding:8px 12px; line-height:1.35; }
 .inv-title-big { font-size:22px; font-weight:900; font-style:italic; text-align:center; letter-spacing:1px; }
 .inv-meta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
@@ -147,23 +147,24 @@ textarea { height:62px; padding:9px 11px; }
 <div class="list" id="passagesList"></div>
 </div>
 <div class="card hidden" id="viewSpecial"><h2 style="margin:0 0 10px;">Tâches spéciales</h2><div class="list" id="specialList"></div></div>
-<div class="version-note">v4.1 · BATINOVA74 (Auth + Sauvegarde + Firestore isolé)</div>
+<div class="version-note">v4.2 · BATINOVA74 (Cadre 3×3 cm + Dézoom étendu)</div>
 </div>
 
 <div class="backdrop no-print" id="companyModal"><div class="modal">
 <h3 style="margin:0 0 10px;">Informations de la facture</h3>
 <div class="field">
-<label class="label">Logo (2×2 cm sur la facture et le PDF)</label>
+<label class="label">Logo (cadre 3×3 cm, dézoom jusqu'à 10 % + cadrage X/Y, repris dans le PDF)</label>
 <input type="file" id="compLogoFile" accept="image/*" />
 <div class="top-bar" style="margin-top:8px;">
 <div class="crop-box" id="cropBox"><img id="cropImg" alt="" /></div>
 <div class="crop-controls">
 <label class="label">Zoom : <span id="zoomVal">100%</span></label>
-<input type="range" id="logoZoom" min="0.5" max="3" step="0.05" value="1" />
+<input type="range" id="logoZoom" min="0.1" max="3" step="0.02" value="1" />
 <label class="label">Cadre X</label>
-<input type="range" id="logoX" min="-80" max="80" step="1" value="0" />
+<input type="range" id="logoX" min="-120" max="120" step="1" value="0" />
 <label class="label">Cadre Y</label>
-<input type="range" id="logoY" min="-80" max="80" step="1" value="0" />
+<input type="range" id="logoY" min="-120" max="120" step="1" value="0" />
+<button type="button" class="btn-light" style="margin-right:6px;" id="btnFitLogo">Ajuster tout</button>
 <button type="button" class="btn-danger" id="btnRemoveLogo">Supprimer logo</button>
 </div>
 </div>
@@ -246,12 +247,10 @@ const $ = id => document.getElementById(id);
 const KEY = "passages_app_v41_state";
 const LOCAL_AUTH_KEY = "passages_app_local_unlocked";
 const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-
-// Optionnel : si tu ajoutes un fichier logo.jpg dans ton dépôt GitHub, mets "./logo.jpg" ci-dessous
 const DEFAULT_LOGO_URL = "";
 
 const defComp = () => ({
-logo: DEFAULT_LOGO_URL, zoom:1, x:0, y:0,
+logo: DEFAULT_LOGO_URL, zoom:0.85, x:0, y:0,
 name:"BATINOVA74",
 owner:"Talbi Nour-El-Hadi",
 address:"60 rue François 1er, 75008 Paris",
@@ -364,12 +363,24 @@ if (sh.siret && s.siret) lines.push(`SIRET : ${s.siret}`);
 if (sh.siren && s.siren) lines.push(`SIREN : ${s.siren}`);
 return lines;
 };
-const applyCropTransform = (img, c) => {
+
+const applyCropTransform = (img, c, boxPx = 113) => {
 if (!img) return;
 if (!c?.logo) { img.style.display = "none"; img.removeAttribute("src"); return; }
 img.src = c.logo;
 img.style.display = "block";
+const zoom = Number(c.zoom) || 0.85;
+const x = Number(c.x) || 0;
+const y = Number(c.y) || 0;
+const scale = boxPx / 113;
+const fitRatio = (img.naturalWidth && img.naturalHeight)
+  ? Math.min(boxPx / img.naturalWidth, boxPx / img.naturalHeight)
+  : 1;
+img.style.width = img.naturalWidth ? `${img.naturalWidth * fitRatio}px` : "100%";
+img.style.height = img.naturalHeight ? `${img.naturalHeight * fitRatio}px` : "100%";
+img.style.transform = `translate(-50%,-50%) translate(${x * scale}px,${y * scale}px) scale(${zoom})`;
 };
+
 function buildCroppedLogoDataUrl(c, size = 360) {
 return new Promise(resolve => {
 if (!c?.logo) return resolve("");
@@ -380,21 +391,30 @@ const canvas = document.createElement("canvas");
 canvas.width = size; canvas.height = size;
 const ctx = canvas.getContext("2d");
 ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
-const ratio = Math.min(size / img.width, size / img.height) * 0.92;
-const drawW = img.width * ratio, drawH = img.height * ratio;
-ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
+const zoom = Number(c.zoom) || 0.85;
+const fitRatio = Math.min(size / img.width, size / img.height);
+const drawW = img.width * fitRatio * zoom;
+const drawH = img.height * fitRatio * zoom;
+const scale = size / 113;
+const offsetX = (Number(c.x) || 0) * scale;
+const offsetY = (Number(c.y) || 0) * scale;
+ctx.drawImage(img, (size - drawW) / 2 + offsetX, (size - drawH) / 2 + offsetY, drawW, drawH);
 resolve(canvas.toDataURL("image/png"));
 };
 img.onerror = () => resolve("");
 img.src = c.logo;
 });
 }
+
 function syncCropPreview() {
-$("zoomVal").textContent = "100%";
-$("logoZoom").value = 1;
-$("logoX").value = 0;
-$("logoY").value = 0;
-applyCropTransform($("cropImg"), tempComp);
+const zoom = Number(tempComp?.zoom) || 0.85;
+$("zoomVal").textContent = `${Math.round(zoom * 100)}%`;
+$("logoZoom").value = zoom;
+$("logoX").value = tempComp?.x || 0;
+$("logoY").value = tempComp?.y || 0;
+const img = $("cropImg");
+img.onload = () => applyCropTransform(img, tempComp, 113);
+applyCropTransform(img, tempComp, 113);
 }
 function syncBrandLogos() {
 const logoSrc = state.company.logo || "";
@@ -423,12 +443,13 @@ syncCropPreview(); openModal("companyModal");
 $("compLogoFile").onchange = e => {
 const f = e.target.files?.[0]; if (!f) return;
 const r = new FileReader();
-r.onload = () => { tempComp.logo = String(r.result || ""); tempComp.zoom = 1; tempComp.x = 0; tempComp.y = 0; syncCropPreview(); };
+r.onload = () => { tempComp.logo = String(r.result || ""); tempComp.zoom = 0.85; tempComp.x = 0; tempComp.y = 0; syncCropPreview(); };
 r.readAsDataURL(f);
 };
-$("logoZoom").oninput = () => { tempComp.zoom = +$("logoZoom").value; $("zoomVal").textContent = `${Math.round(tempComp.zoom * 100)}%`; };
-$("logoX").oninput = () => { tempComp.x = +$("logoX").value; };
-$("logoY").oninput = () => { tempComp.y = +$("logoY").value; };
+$("logoZoom").oninput = () => { tempComp.zoom = +$("logoZoom").value; syncCropPreview(); };
+$("logoX").oninput = () => { tempComp.x = +$("logoX").value; syncCropPreview(); };
+$("logoY").oninput = () => { tempComp.y = +$("logoY").value; syncCropPreview(); };
+$("btnFitLogo").onclick = () => { tempComp.zoom = 0.7; tempComp.x = 0; tempComp.y = 0; syncCropPreview(); };
 $("btnRemoveLogo").onclick = () => { tempComp.logo = ""; $("compLogoFile").value = ""; syncCropPreview(); };
 $("btnSaveCompany").onclick = () => {
 state.company = {
@@ -618,7 +639,9 @@ $("invoiceBody").innerHTML = `<div class="inv-sheet"><div class="inv-top"><div c
 $("btnValidateInvoice").disabled = invPassages.length === 0;
 $("btnValidateInvoice").textContent = invPassages.length ? "Valider la facture" : "Déjà validée";
 openModal("invoiceModal");
-applyCropTransform($("invLogoImg"), c);
+const invImg = $("invLogoImg");
+invImg.onload = () => applyCropTransform(invImg, c, 113);
+applyCropTransform(invImg, c, 113);
 }
 $("btnInvoice").onclick = openInvoiceView;
 $("btnValidateInvoice").onclick = () => {
@@ -638,19 +661,19 @@ if (!lastInv) return;
 const jsPDF = window.jspdf?.jsPDF; if (!jsPDF) return window.print();
 const {s, c, invNum, dates, rows, sub, vatAmt, total, cLines} = lastInv;
 const doc = new jsPDF({unit:"mm", format:"a4"});
-doc.setFillColor(226,232,240); doc.rect(12,12,186,32,"F");
+doc.setFillColor(226,232,240); doc.rect(12,12,186,34,"F");
 const cropped = await buildCroppedLogoDataUrl(c, 360);
-if (cropped) { try { doc.addImage(cropped, "PNG", 14, 14, 20, 20); } catch (_) {} }
-doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.text(c.name||"", 40, 19);
+if (cropped) { try { doc.addImage(cropped, "PNG", 14, 14, 30, 30); } catch (_) {} }
+doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.text(c.name||"", 48, 19);
 doc.setFontSize(18); doc.text("FACTURE", 194, 29, {align:"right"});
 doc.setFont("helvetica","normal"); doc.setFontSize(9);
-[c.owner, ...(c.address?c.address.split(/\r?\n/):[]), c.phone, c.email].filter(Boolean).forEach((l,i) => doc.text(l, 40, 24+i*4));
-doc.rect(12,48,90,26); doc.rect(108,48,90,26);
-doc.text(`N° FACTURE : ${invNum}`, 14, 54); doc.text(`DATE D'EMISSION : ${dates.issueDate}`, 14, 60); doc.text(`PERIODE : ${dates.period}`, 14, 66);
-doc.setFont("helvetica","bold"); doc.text("CLIENT", 110, 54); doc.setFont("helvetica","normal"); doc.setFontSize(8);
-(cLines || []).slice(0, 4).forEach((l, i) => doc.text(l, 110, 59 + i * 3.8));
+[c.owner, ...(c.address?c.address.split(/\r?\n/):[]), c.phone, c.email].filter(Boolean).forEach((l,i) => doc.text(l, 48, 24+i*4));
+doc.rect(12,50,90,26); doc.rect(108,50,90,26);
+doc.text(`N° FACTURE : ${invNum}`, 14, 56); doc.text(`DATE D'EMISSION : ${dates.issueDate}`, 14, 62); doc.text(`PERIODE : ${dates.period}`, 14, 68);
+doc.setFont("helvetica","bold"); doc.text("CLIENT", 110, 56); doc.setFont("helvetica","normal"); doc.setFontSize(8);
+(cLines || []).slice(0, 4).forEach((l, i) => doc.text(l, 110, 61 + i * 3.8));
 doc.setFontSize(9);
-let y = 82; doc.setFillColor(0,91,150); doc.rect(12,y-5,186,7,"F");
+let y = 84; doc.setFillColor(0,91,150); doc.rect(12,y-5,186,7,"F");
 doc.setTextColor(255,255,255); doc.setFont("helvetica","bold");
 doc.text("DATES", 14, y); doc.text("PRESTATIONS", 52, y); doc.text("PRIX", 194, y, {align:"right"});
 doc.setTextColor(0,0,0); doc.setFont("helvetica","normal"); y += 6;
@@ -666,7 +689,7 @@ doc.save(`${sanitizeFilename(s.name)}_Facture_${sanitizeFilename(invNum || "Fact
 };
 
 $("btnExportJson").onclick = () => {
-const payload = { version: "4.1", exportedAt: new Date().toISOString(), state };
+const payload = { version: "4.2", exportedAt: new Date().toISOString(), state };
 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
 const url = URL.createObjectURL(blob);
 const a = document.createElement("a");

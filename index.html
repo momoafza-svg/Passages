@@ -84,7 +84,7 @@ textarea { height:62px; padding:9px 11px; }
 
 <div class="auth-wrap no-print" id="authScreen">
 <div class="card">
-<div class="brand-title" style="margin-bottom:6px;">Passages &amp; Factures</div>
+<div class="brand-title" style="margin-bottom:6px;">BATINOVA74 — Passages &amp; Factures</div>
 <h2 style="margin:0 0 10px;">Connexion</h2>
 <div class="field"><label class="label" for="authEmail">E-mail</label><input type="email" id="authEmail" placeholder="votre-email@hotmail.com" autocomplete="email" /></div>
 <div class="field"><label class="label" for="authPassword">Mot de passe</label><input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" /></div>
@@ -100,7 +100,7 @@ textarea { height:62px; padding:9px 11px; }
 <span id="authStatus">Connecté</span>
 <button type="button" class="btn-site" style="height:32px;padding:0 10px;font-size:.78rem;" id="btnLogout">Déconnexion</button>
 </div>
-<div class="top-bar"><div class="brand-title" id="brandHeader">Ma Société</div><button type="button" class="btn-company" id="btnCompany">⚙ Infos facture &amp; Logo</button></div>
+<div class="top-bar"><div class="brand-title" id="brandHeader">BATINOVA74</div><button type="button" class="btn-company" id="btnCompany">⚙ Infos facture &amp; Logo</button></div>
 <div class="tabs"><button type="button" class="tab-btn active" id="tabPassages">Passages</button><button type="button" class="tab-btn" id="tabSpecial">Tâches spéciales</button></div>
 <label class="label" for="siteSelect">Choisir un site / client</label>
 <div class="site-row"><select id="siteSelect"></select><button type="button" class="btn-site" id="btnAddSite">+ Site</button><button type="button" class="btn-site" id="btnEditSite">Modifier</button></div>
@@ -136,7 +136,7 @@ textarea { height:62px; padding:9px 11px; }
 <div class="list" id="passagesList"></div>
 </div>
 <div class="card hidden" id="viewSpecial"><h2 style="margin:0 0 10px;">Tâches spéciales</h2><div class="list" id="specialList"></div></div>
-<div class="version-note">v4.1 · Espace vierge (Auth + Sauvegarde + Firestore isolé)</div>
+<div class="version-note">v4.1 · BATINOVA74 (Auth + Sauvegarde + Firestore isolé)</div>
 </div>
 
 <div class="backdrop no-print" id="companyModal"><div class="modal">
@@ -237,12 +237,20 @@ const LOCAL_AUTH_KEY = "passages_app_local_unlocked";
 const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const defComp = () => ({
 logo:"", zoom:1, x:0, y:0,
-name:"", owner:"",
-address:"", phone:"", email:"",
+name:"BATINOVA74",
+owner:"Talbi Nour-El-Hadi",
+address:"60 rue François 1er, 75008 Paris",
+phone:"",
+email:"",
 invNum:"1", issueDate:"", period:"",
-vatRate:0, vatNote:"",
-holder:"", iban:"", bic:"",
-siren:"", siret:"", activity:""
+vatRate:0,
+vatNote:"",
+holder:"BATINOVA74",
+iban:"FR76 1695 8000 0180 6178 6703 071",
+bic:"QNTOFRP1XXX",
+siren:"990 962 227",
+siret:"990 962 227 R.C.S. Paris",
+activity:"Services de nettoyage courant non spécialisé de bâtiments à usage résidentiel, commercial et industriel"
 });
 const normSite = s => ({
 id: s.id || ("site-" + Date.now()),
@@ -412,7 +420,7 @@ iban: $("compIban").value.trim(), bic: $("compBic").value.trim(),
 siren: $("compSiren").value.trim(), siret: $("compSiret").value.trim(),
 activity: $("compActivity").value.trim()
 };
-$("brandHeader").textContent = state.company.name || "Ma Société";
+$("brandHeader").textContent = state.company.name || "BATINOVA74";
 if ($("quickInvNumInput")) $("quickInvNumInput").value = state.company.invNum;
 save(); closeModal("companyModal");
 };
@@ -465,7 +473,7 @@ const invBadge = p.invoiced ? `<span class="tag invoiced">Facturée #${esc(p.inv
 return `<div class="item ${p.invoiced ? "invoiced" : ""}"><div><strong>${esc(fmtDate(p.date))}</strong> <span class="muted">· ${passageSum(s, p).toFixed(2)} €</span><div class="tags">${(p.tasks||[]).map(t=>`<span class="tag ${t==="Mission spéciale"?"special":""}">${esc(t)}</span>`).join("")}${invBadge}</div></div><button type="button" class="btn-danger" onclick="delPassage('${esc(p.id)}')">Suppr.</button></div>`;
 };
 function renderLists() {
-$("brandHeader").textContent = state.company.name || "Ma Société";
+$("brandHeader").textContent = state.company.name || "BATINOVA74";
 const s = curSite(), id = s ? s.id : "";
 const meta = [];
 const ident = [s?.lastName, s?.firstName].filter(Boolean).join(" ");

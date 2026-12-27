@@ -16,6 +16,8 @@ body { margin:0; padding:16px 12px 40px; font-family:-apple-system,BlinkMacSyste
 .card { background:var(--card); border-radius:var(--radius); padding:16px; border:1px solid #e2e8f0; }
 .top-bar,.site-row,.modal-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .top-bar { justify-content:space-between; margin-bottom:12px; }
+.brand-wrap { display:flex; align-items:center; gap:8px; }
+.brand-logo { width:34px; height:34px; border-radius:8px; object-fit:contain; background:#fff; border:1px solid #e2e8f0; padding:2px; }
 .brand-title { font-size:1rem; font-weight:800; color:var(--blue); }
 .btn-company,.btn-site { height:40px; padding:0 12px; border-radius:10px; border:1.5px solid #e2e8f0; background:#f8fafc; font-weight:700; cursor:pointer; }
 .tabs,.prices-grid,.tasks-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -55,14 +57,14 @@ textarea { height:62px; padding:9px 11px; }
 .backdrop.open { display:flex; }
 .modal { background:#fff; width:100%; max-width:760px; max-height:92vh; overflow:auto; border-radius:16px; padding:16px; }
 .field { margin-bottom:9px; } .hidden { display:none!important; }
-.crop-box { width:130px; height:130px; overflow:hidden; position:relative; border:2px solid var(--blue); border-radius:10px; background:#fff; touch-action:none; flex-shrink:0; }
-.crop-box img { position:absolute; top:50%; left:50%; max-width:none; transform-origin:center; user-select:none; pointer-events:none; }
+.crop-box { width:130px; height:130px; overflow:hidden; position:relative; border:2px solid var(--blue); border-radius:10px; background:#fff; touch-action:none; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.crop-box img,
+.inv-logo-frame img { position:static; width:100%; height:100%; object-fit:contain; max-width:100%; transform:none !important; user-select:none; pointer-events:none; }
 .crop-controls { flex:1; min-width:190px; }
 .crop-controls input[type="range"] { height:26px; padding:0; border:none; background:transparent; }
 .inv-sheet { background:#fff; color:#0f172a; font-size:12px; }
 .inv-top { display:grid; grid-template-columns:120px 1fr 135px; align-items:center; background:#e2e8f0; border:1px solid #cbd5e1; }
-.inv-logo-frame { width:120px; height:120px; overflow:hidden; position:relative; background:#fff; }
-.inv-logo-frame img { position:absolute; top:50%; left:50%; max-width:none; transform-origin:center; }
+.inv-logo-frame { width:120px; height:120px; overflow:hidden; position:relative; background:#fff; display:flex; align-items:center; justify-content:center; padding:4px; }
 .inv-company-mid { padding:8px 12px; line-height:1.35; }
 .inv-title-big { font-size:22px; font-weight:900; font-style:italic; text-align:center; letter-spacing:1px; }
 .inv-meta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
@@ -84,7 +86,10 @@ textarea { height:62px; padding:9px 11px; }
 
 <div class="auth-wrap no-print" id="authScreen">
 <div class="card">
-<div class="brand-title" style="margin-bottom:6px;">BATINOVA74 — Passages &amp; Factures</div>
+<div class="brand-wrap" style="margin-bottom:8px;">
+<img class="brand-logo" id="authLogo" alt="Logo BATINOVA74" />
+<div class="brand-title">BATINOVA74 — Passages &amp; Factures</div>
+</div>
 <h2 style="margin:0 0 10px;">Connexion</h2>
 <div class="field"><label class="label" for="authEmail">E-mail</label><input type="email" id="authEmail" placeholder="votre-email@hotmail.com" autocomplete="email" /></div>
 <div class="field"><label class="label" for="authPassword">Mot de passe</label><input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" /></div>
@@ -100,7 +105,13 @@ textarea { height:62px; padding:9px 11px; }
 <span id="authStatus">Connecté</span>
 <button type="button" class="btn-site" style="height:32px;padding:0 10px;font-size:.78rem;" id="btnLogout">Déconnexion</button>
 </div>
-<div class="top-bar"><div class="brand-title" id="brandHeader">BATINOVA74</div><button type="button" class="btn-company" id="btnCompany">⚙ Infos facture &amp; Logo</button></div>
+<div class="top-bar">
+<div class="brand-wrap">
+<img class="brand-logo" id="headerLogo" alt="Logo BATINOVA74" />
+<div class="brand-title" id="brandHeader">BATINOVA74</div>
+</div>
+<button type="button" class="btn-company" id="btnCompany">⚙ Infos facture &amp; Logo</button>
+</div>
 <div class="tabs"><button type="button" class="tab-btn active" id="tabPassages">Passages</button><button type="button" class="tab-btn" id="tabSpecial">Tâches spéciales</button></div>
 <label class="label" for="siteSelect">Choisir un site / client</label>
 <div class="site-row"><select id="siteSelect"></select><button type="button" class="btn-site" id="btnAddSite">+ Site</button><button type="button" class="btn-site" id="btnEditSite">Modifier</button></div>
@@ -142,7 +153,7 @@ textarea { height:62px; padding:9px 11px; }
 <div class="backdrop no-print" id="companyModal"><div class="modal">
 <h3 style="margin:0 0 10px;">Informations de la facture</h3>
 <div class="field">
-<label class="label">Logo (zoom + cadrage X/Y, repris dans le PDF)</label>
+<label class="label">Logo (intégré en 2×2 cm / carré, repris dans le PDF)</label>
 <input type="file" id="compLogoFile" accept="image/*" />
 <div class="top-bar" style="margin-top:8px;">
 <div class="crop-box" id="cropBox"><img id="cropImg" alt="" /></div>
@@ -235,8 +246,26 @@ const $ = id => document.getElementById(id);
 const KEY = "passages_app_v41_state";
 const LOCAL_AUTH_KEY = "passages_app_local_unlocked";
 const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<rect width="240" height="240" rx="20" fill="#ffffff"/>
+<path d="M52 72c18-24 54-34 88-26 16 4 28 14 34 28l-16 14c-12-12-30-16-50-12-18 4-32 14-40 28z" fill="#d92b2b"/>
+<circle cx="120" cy="108" r="36" fill="#f7c8a6"/>
+<path d="M84 102c4-28 28-46 58-42 20 3 34 15 38 34-14-6-26-6-38 2-12 8-26 8-42 2-6 10-10 22-12 36-8-14-8-26-4-38z" fill="#4b2e26"/>
+<circle cx="106" cy="108" r="4" fill="#1e293b"/>
+<circle cx="134" cy="108" r="4" fill="#1e293b"/>
+<path d="M107 123c8 8 18 8 26 0" fill="none" stroke="#b91c1c" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M74 176c6-24 24-34 46-34s40 10 46 34z" fill="#005b96"/>
+<path d="M104 142h32l8 34H96z" fill="#ffffff"/>
+<path d="M180 62l12-6 8 10-8 24h-22l-4-16z" fill="#d92b2b"/>
+<rect x="170" y="104" width="34" height="14" rx="4" fill="#f59e0b"/>
+<text x="120" y="206" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" fill="#c81e1e">BATINOVA74</text>
+<line x1="34" y1="217" x2="206" y2="217" stroke="#c81e1e" stroke-width="4"/>
+</svg>`;
+const DEFAULT_LOGO_DATA_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(DEFAULT_LOGO_SVG);
+
 const defComp = () => ({
-logo:"", zoom:1, x:0, y:0,
+logo: DEFAULT_LOGO_DATA_URL, zoom:1, x:0, y:0,
 name:"BATINOVA74",
 owner:"Talbi Nour-El-Hadi",
 address:"60 rue François 1er, 75008 Paris",
@@ -250,7 +279,7 @@ iban:"FR76 1695 8000 0180 6178 6703 071",
 bic:"QNTOFRP1XXX",
 siren:"990 962 227",
 siret:"990 962 227 R.C.S. Paris",
-activity:"Services de nettoyage courant non spécialisé de bâtiments à usage résidentiel, commercial et industriel"
+activity:"Nettoyage et entretien de bâtiments"
 });
 const normSite = s => ({
 id: s.id || ("site-" + Date.now()),
@@ -284,7 +313,9 @@ const raw = localStorage.getItem(KEY);
 if (raw) {
 const p = JSON.parse(raw);
 const sites = Array.isArray(p.sites) ? p.sites.map(normSite) : [];
-return { company: {...defComp(), ...(p.company || {})}, sites, passages: Array.isArray(p.passages) ? p.passages : [] };
+const comp = {...defComp(), ...(p.company || {})};
+if (!comp.logo) comp.logo = DEFAULT_LOGO_DATA_URL;
+return { company: comp, sites, passages: Array.isArray(p.passages) ? p.passages : [] };
 }
 } catch (_) {}
 return { company: defComp(), sites: [], passages: [] };
@@ -348,38 +379,41 @@ if (sh.siret && s.siret) lines.push(`SIRET : ${s.siret}`);
 if (sh.siren && s.siren) lines.push(`SIREN : ${s.siren}`);
 return lines;
 };
-const applyCropTransform = (img, c, boxW) => {
+const applyCropTransform = (img, c) => {
 if (!img) return;
-if (!c?.logo) { img.style.display = "none"; return; }
-img.src = c.logo; img.style.display = "block";
-const scale = boxW / 130;
-img.style.transform = `translate(-50%,-50%) translate(${(c.x||0)*scale}px,${(c.y||0)*scale}px) scale(${c.zoom||1})`;
+const src = c?.logo || DEFAULT_LOGO_DATA_URL;
+img.src = src;
+img.style.display = "block";
 };
 function buildCroppedLogoDataUrl(c, size = 360) {
 return new Promise(resolve => {
-if (!c?.logo) return resolve("");
+const src = c?.logo || DEFAULT_LOGO_DATA_URL;
 const img = new Image();
 img.onload = () => {
 const canvas = document.createElement("canvas");
 canvas.width = size; canvas.height = size;
 const ctx = canvas.getContext("2d");
 ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
-const ratio = Math.min(size / img.width, size / img.height) * (c.zoom || 1);
+const ratio = Math.min(size / img.width, size / img.height) * 0.92;
 const drawW = img.width * ratio, drawH = img.height * ratio;
-const scale = size / 130;
-ctx.drawImage(img, (size - drawW) / 2 + (c.x || 0) * scale, (size - drawH) / 2 + (c.y || 0) * scale, drawW, drawH);
+ctx.drawImage(img, (size - drawW) / 2, (size - drawH) / 2, drawW, drawH);
 resolve(canvas.toDataURL("image/png"));
 };
-img.onerror = () => resolve(c.logo);
-img.src = c.logo;
+img.onerror = () => resolve("");
+img.src = src;
 });
 }
 function syncCropPreview() {
-$("zoomVal").textContent = `${Math.round((tempComp.zoom || 1) * 100)}%`;
-$("logoZoom").value = tempComp.zoom || 1;
-$("logoX").value = tempComp.x || 0;
-$("logoY").value = tempComp.y || 0;
-applyCropTransform($("cropImg"), tempComp, 130);
+$("zoomVal").textContent = "100%";
+$("logoZoom").value = 1;
+$("logoX").value = 0;
+$("logoY").value = 0;
+applyCropTransform($("cropImg"), tempComp);
+}
+function syncBrandLogos() {
+const logoSrc = state.company.logo || DEFAULT_LOGO_DATA_URL;
+if ($("authLogo")) $("authLogo").src = logoSrc;
+if ($("headerLogo")) $("headerLogo").src = logoSrc;
 }
 
 $("btnCompany").onclick = () => {
@@ -403,9 +437,9 @@ const r = new FileReader();
 r.onload = () => { tempComp.logo = String(r.result || ""); tempComp.zoom = 1; tempComp.x = 0; tempComp.y = 0; syncCropPreview(); };
 r.readAsDataURL(f);
 };
-$("logoZoom").oninput = () => { tempComp.zoom = +$("logoZoom").value; syncCropPreview(); };
-$("logoX").oninput = () => { tempComp.x = +$("logoX").value; syncCropPreview(); };
-$("logoY").oninput = () => { tempComp.y = +$("logoY").value; syncCropPreview(); };
+$("logoZoom").oninput = () => { tempComp.zoom = +$("logoZoom").value; $("zoomVal").textContent = `${Math.round(tempComp.zoom * 100)}%`; };
+$("logoX").oninput = () => { tempComp.x = +$("logoX").value; };
+$("logoY").oninput = () => { tempComp.y = +$("logoY").value; };
 $("btnRemoveLogo").onclick = () => { tempComp.logo = ""; $("compLogoFile").value = ""; syncCropPreview(); };
 $("btnSaveCompany").onclick = () => {
 state.company = {
@@ -422,6 +456,7 @@ activity: $("compActivity").value.trim()
 };
 $("brandHeader").textContent = state.company.name || "BATINOVA74";
 if ($("quickInvNumInput")) $("quickInvNumInput").value = state.company.invNum;
+syncBrandLogos();
 save(); closeModal("companyModal");
 };
 $("quickInvNumInput").onchange = () => {
@@ -474,6 +509,7 @@ return `<div class="item ${p.invoiced ? "invoiced" : ""}"><div><strong>${esc(fmt
 };
 function renderLists() {
 $("brandHeader").textContent = state.company.name || "BATINOVA74";
+syncBrandLogos();
 const s = curSite(), id = s ? s.id : "";
 const meta = [];
 const ident = [s?.lastName, s?.firstName].filter(Boolean).join(" ");
@@ -593,7 +629,7 @@ $("invoiceBody").innerHTML = `<div class="inv-sheet"><div class="inv-top"><div c
 $("btnValidateInvoice").disabled = invPassages.length === 0;
 $("btnValidateInvoice").textContent = invPassages.length ? "Valider la facture" : "Déjà validée";
 openModal("invoiceModal");
-applyCropTransform($("invLogoImg"), c, 120);
+applyCropTransform($("invLogoImg"), c);
 }
 $("btnInvoice").onclick = openInvoiceView;
 $("btnValidateInvoice").onclick = () => {
@@ -664,6 +700,7 @@ company: { ...defComp(), ...(nextState.company || {}) },
 sites: nextState.sites.map(normSite),
 passages: Array.isArray(nextState.passages) ? nextState.passages : []
 };
+if (!state.company.logo) state.company.logo = DEFAULT_LOGO_DATA_URL;
 save();
 renderSites();
 alert("Sauvegarde restaurée.");
@@ -812,6 +849,7 @@ btn.disabled = false;
 
 try {
 $("dateInput").value = new Date().toISOString().slice(0, 10);
+syncBrandLogos();
 syncSpecial();
 renderSites();
 } catch (e) {

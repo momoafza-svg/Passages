@@ -340,7 +340,7 @@ const sh = s.show || {};
 const lines = [];
 const nomPrenom = [sh.lastName && s.lastName, sh.firstName && s.firstName].filter(Boolean).join(" ");
 if (nomPrenom) lines.push(nomPrenom);
-if (s.name) lines.push(s.name);
+// Nom du site masqué sur la facture (conservé uniquement en interne)
 if (sh.address && s.address) lines.push(s.address);
 if (sh.email && s.email) lines.push(`E-mail : ${s.email}`);
 if (sh.phone && s.phone) lines.push(`Tél : ${s.phone}`);
